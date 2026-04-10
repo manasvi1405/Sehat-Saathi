@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "R9eG6A_oueR_Vy7nUiApj"
+uri = "file://artifacts/sehatsaathi/assets/images/icon.png"
+type = "image"
+title = "sehatsaathi app icon"

@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "SehatSaathi AI",
+    "slug": "sehatsaathi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "sehatsaathi",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1565C0"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "SehatSaathi uses camera to scan medicines and prescriptions.",
+        "NSPhotoLibraryUsageDescription": "SehatSaathi uses photo library to select medical images.",
+        "NSLocationWhenInUseUsageDescription": "SehatSaathi uses your location for SOS emergency alerts."
+      }
+    },
+    "android": {
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://replit.com/"
+        }
+      ],
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow SehatSaathi to access your photos to analyze medical images.",
+          "cameraPermission": "Allow SehatSaathi to use the camera to scan medicines and prescriptions."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

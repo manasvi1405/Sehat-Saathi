@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "SehatSaathi AI"
+version = "1.0.0"
+id = "artifacts/sehatsaathi"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 24714
+
+[services.development]
+run = "pnpm --filter @workspace/sehatsaathi run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sehatsaathi", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/sehatsaathi", "run", "serve" ]
+
+[services.env]
+PORT = "24714"
+BASE_PATH = "/"

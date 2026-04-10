@@ -87,24 +87,33 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
   };
 
   const deleteReminder = async (id: string) => {
-    const updated = reminders.filter((r) => r.id !== id);
-    await saveReminders(updated);
+    setReminders((prev) => {
+      const updated = prev.filter((r) => r.id !== id);
+      AsyncStorage.setItem("@sehatsaathi_reminders", JSON.stringify(updated)).catch(() => {});
+      return updated;
+    });
   };
 
   const markTaken = async (id: string) => {
-    const updated = reminders.map((r) =>
-      r.id === id
-        ? { ...r, status: "taken" as const, lastTaken: new Date().toISOString(), stockCount: Math.max(0, r.stockCount - 1) }
-        : r
-    );
-    await saveReminders(updated);
+    setReminders((prev) => {
+      const updated = prev.map((r) =>
+        r.id === id
+          ? { ...r, status: "taken" as const, lastTaken: new Date().toISOString(), stockCount: Math.max(0, r.stockCount - 1) }
+          : r
+      );
+      AsyncStorage.setItem("@sehatsaathi_reminders", JSON.stringify(updated)).catch(() => {});
+      return updated;
+    });
   };
 
   const markSkipped = async (id: string) => {
-    const updated = reminders.map((r) =>
-      r.id === id ? { ...r, status: "skipped" as const } : r
-    );
-    await saveReminders(updated);
+    setReminders((prev) => {
+      const updated = prev.map((r) =>
+        r.id === id ? { ...r, status: "skipped" as const } : r
+      );
+      AsyncStorage.setItem("@sehatsaathi_reminders", JSON.stringify(updated)).catch(() => {});
+      return updated;
+    });
   };
 
   const decrementStock = async (id: string) => {

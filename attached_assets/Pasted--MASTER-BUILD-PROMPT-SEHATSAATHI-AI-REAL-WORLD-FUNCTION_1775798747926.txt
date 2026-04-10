@@ -1,0 +1,407 @@
+🧠 MASTER BUILD PROMPT — SEHATSAATHI AI (REAL-WORLD FUNCTIONAL)
+
+Build a Mobile-First Web App (390px width) called SehatSaathi AI with a fully functional Firebase backend + real-world integrations.
+
+⚠️ CRITICAL:
+This is NOT a prototype.
+ALL features must work in REAL LIFE:
+
+SMS must be sent using real APIs (Twilio )
+
+Camera must open real device camera
+
+Voice assistant must speak using Web Speech API
+
+Notifications must trigger in background
+
+GPS must fetch real location
+
+File uploads must store in Firebase Storage
+
+👵 1. ELDER-FIRST UI (GLOBAL RULES)
+
+Theme: #1565C0 Blue + White
+
+Font: 20px+ bold
+
+Buttons: 60px height minimum
+
+Layout: strictly 390px centered mobile layout
+
+Global Features (MANDATORY)
+
+Persistent Login (Firebase Auth session)
+
+Fixed Footer:
+
+Home | Scan | SOS
+
+UNIVERSAL VOICE BUTTON (IMPORTANT)
+
+"Listen" button must be visible on EVERY screen
+
+Reads all visible important text in selected language
+
+🌐 MULTI-LANGUAGE SYSTEM (MANDATORY)
+
+Before login:
+
+Ask language:
+
+English, Hindi, Marathi, Tamil, Bengali
+
+After selection:
+
+Store in Firestore (users.language)
+
+ALL content must render in selected language
+
+Voice Assistant must speak in same language
+
+User can change language in Profile later.
+
+🤖 2. AI FEATURES (MINIMAL OUTPUT ONLY)
+
+A. Pill Identifier
+
+Open real camera
+
+Capture image → send to AI API
+
+Output ONLY:
+
+Medicine Name
+
+How to Take (short)
+
+Show DELETE button
+
+If wrong image:
+
+Show error: "Please scan a valid medicine"
+
+B. Prescription Scanner
+
+OCR (Google Vision API / Tesseract)
+
+Extract:
+
+Medicine name
+
+Frequency
+
+Timing
+
+AUTO-REMINDER LOGIC (VERY IMPORTANT)
+
+After scan:
+
+Show button: "Create Auto Reminders"
+
+If prescription says:
+
+"Paracetamol 5 times/day"
+→ Auto create 5 reminders spaced evenly
+
+Store in Firestore (reminders collection)
+
+Also:
+
+DELETE option for prescription
+
+C. Health Report Analyzer
+
+Upload report
+
+AI gives ONLY short advice
+
+Example:
+
+"High Sugar: Walk daily, avoid sweets"
+
+Also:
+
+DELETE option
+
+📩 3. REAL-TIME ALERT SYSTEM (NO SIMULATION)
+
+A. SOS BUTTON (CRITICAL)
+
+On click:
+
+Get GPS (navigator.geolocation)
+
+Generate Google Maps link
+
+Send SMS via Twilio API
+
+Message format:
+"EMERGENCY! [User Name] needs help. Location: [Google Maps Link]"
+
+Contacts:
+
+Stored during signup
+
+Editable in profile
+
+Support MULTIPLE contacts
+
+B. LOW STOCK ALERT
+
+When stock_count == 1:
+
+Send SMS automatically
+
+Show alert on Home screen
+
+C. MEDICINE REMINDERS (VERY IMPORTANT)
+
+Reminder Types:
+
+Auto (from prescription)
+
+Manual
+
+Manual Reminder Fields:
+
+Medicine Name
+
+Time
+
+Frequency
+
+Stock Count
+
+If frequency = twice:
+→ Ask for second time
+
+ALERT BEHAVIOR:
+
+At reminder time:
+
+Play sound (10–15 sec)
+
+Voice alert (medicine name)
+
+Phone vibration
+
+Send SMS reminder
+
+Works even when:
+
+App closed
+
+Screen locked
+
+📷 4. CAMERA & UPLOAD (REAL)
+
+Scan Options (Home Screen)
+
+Scan Prescription
+
+Scan Tablet
+
+Scan Report
+
+Upload Options:
+
+Upload Image
+
+Upload File
+
+VALIDATION:
+
+If user uploads random image:
+→ Show error:
+"Invalid file. Please upload prescription, medicine or report"
+
+🏠 5. HOME SCREEN STRUCTURE
+
+Sections:
+
+Top:
+
+Greeting
+
+Voice Button
+
+Quick Actions:
+
+Scan
+
+Upload
+
+Add Reminder
+
+Today's Reminders:
+
+Fetch from Firestore
+
+Show:
+
+Medicine Name
+
+Time
+
+Taken Button
+
+Recent Activity:
+
+Last scanned:
+
+Prescription
+
+Reports
+
+Medicines
+
+⚙️ 6. BACKEND (FIREBASE)
+
+Authentication:
+
+Firebase Phone Auth (OTP)
+
+Firestore Collections:
+
+users
+
+name
+
+age
+
+gender
+
+phone
+
+language
+
+emergency_contacts (array)
+
+prescriptions
+
+image_url
+
+extracted_text
+
+medicines[]
+
+owner_id
+
+reminders
+
+med_name
+
+time
+
+frequency
+
+stock_count
+
+status
+
+reports
+
+file_url
+
+result_summary
+
+Storage:
+
+Firebase Storage for:
+
+Images
+
+Reports
+
+🔄 7. REAL-TIME SYNC
+
+Use Firebase Realtime listeners
+
+Any change updates instantly
+
+🔙 8. NAVIGATION
+
+Flow:
+Splash → Language → Login → OTP → Onboarding → Home
+
+Rules:
+
+Every page must have BACK button
+
+Navigation animation: Slide Horizontal       
+
+In otp if in real time it doesnt work add this as phone no 8446530525  or any phone number and otp 12345
+
+👤 9. PROFILE & SETTINGS
+
+Edit:
+
+Name
+
+Language
+
+Emergency Contacts
+
+Logout:
+
+Firebase Auth Logout
+
+Redirect to Login
+
+🔔 10. BACKGROUND SERVICES (IMPORTANT)
+
+Implement:
+
+Service Workers (for web)
+
+Push Notifications (Firebase Cloud Messaging)
+
+Background timers
+
+Ensure:
+
+Reminders work when app closed
+
+🚀 11. DEPLOYMENT REQUIREMENTS
+
+Must run on:
+
+Mobile browser
+
+Android (future ready)
+
+APIs Required:
+
+Firebase
+
+Twilio (SMS + WhatsApp)
+
+Google Vision OCR
+
+Web Speech API
+
+❗ FINAL RULES
+
+NO dummy data
+
+NO mock APIs
+
+EVERYTHING must be LIVE
+
+All buttons must have working actions
+
+All alerts must trigger in real-time
+
+✅ OUTPUT REQUIREMENT
+
+Generate:
+
+Full working frontend + backend integration
+
+API integrations (Twilio, Firebase, OCR)
+
+Functional UI screens
+
+Working navigation
+
+Error handling     IMPLEMENT ALL THE FUNCTION  MENTIONED IN THIS PROMPT NOT A SINGLE FUNCTION SHOULD BE REMAING 

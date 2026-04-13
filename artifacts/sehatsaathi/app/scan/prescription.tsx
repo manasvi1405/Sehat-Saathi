@@ -6,11 +6,12 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { useColors } from "@/hooks/useColors";
 import { useLanguage } from "@/context/LanguageContext";
 import { useActivity } from "@/context/ActivityContext";
 import { useReminders } from "@/context/RemindersContext";
+import WebCamera from "@/components/WebCamera";
+import { launchNativeCamera, launchGallery, isWebPlatform } from "@/lib/useCamera";
 
 const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
@@ -33,9 +34,9 @@ interface Result {
 
 function generateEvenTimes(count: number): string[] {
   if (count <= 0) return ["08:00"];
+  if (count === 1) return ["08:00"];
   const wakeHour = 8;
   const sleepHour = 22;
-  if (count === 1) return ["08:00"];
   const interval = Math.floor((sleepHour - wakeHour) / (count - 1));
   return Array.from({ length: count }, (_, i) => {
     const h = wakeHour + i * interval;
@@ -65,38 +66,34 @@ export default function ScanPrescriptionScreen() {
   const [image, setImage] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [webCameraOpen, setWebCameraOpen] = useState(false);
 
-  const openCamera = async () => {
-    const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert("Permission needed", "Camera permission is required.");
-      return;
-    }
-    const picked = await ImagePicker.launchCameraAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.85,
-      base64: true,
-    });
-    if (!picked.canceled && picked.assets[0]) {
-      const asset = picked.assets[0];
-      setImage(asset.uri);
-      setResult(null);
-      if (asset.base64) analyzeImage(asset.base64);
+  const handleCamera = async () => {
+    if (isWebPlatform()) {
+      setWebCameraOpen(true);
+    } else {
+      const captured = await launchNativeCamera();
+      if (captured) {
+        setImage(captured.uri);
+        setResult(null);
+        analyzeImage(captured.base64);
+      }
     }
   };
 
-  const openGallery = async () => {
-    const picked = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.85,
-      base64: true,
-    });
-    if (!picked.canceled && picked.assets[0]) {
-      const asset = picked.assets[0];
-      setImage(asset.uri);
+  const handleGallery = async () => {
+    const captured = await launchGallery();
+    if (captured) {
+      setImage(captured.uri);
       setResult(null);
-      if (asset.base64) analyzeImage(asset.base64);
+      analyzeImage(captured.base64);
     }
+  };
+
+  const handleWebCapture = (base64: string, uri: string) => {
+    setImage(uri);
+    setResult(null);
+    analyzeImage(base64);
   };
 
   const analyzeImage = async (base64: string) => {
@@ -111,11 +108,7 @@ export default function ScanPrescriptionScreen() {
       if (!res.ok) throw new Error("Failed");
       const data: Result = await res.json();
       setResult(data);
-      addActivity({
-        type: "prescription",
-        title: "Prescription Scanned",
-        subtitle: `${data.medicines?.length || 0} medicines found`,
-      });
+      addActivity({ type: "prescription", title: "Prescription Scanned", subtitle: `${data.medicines?.length || 0} medicines found` });
     } catch {
       Alert.alert("Error", "Could not read prescription. Please try a clearer photo.");
     } finally {
@@ -130,17 +123,11 @@ export default function ScanPrescriptionScreen() {
       for (const med of result.medicines) {
         const freq = Math.max(1, Math.min(med.frequency || 1, 6));
         const times = generateEvenTimes(freq);
-        await addReminder({
-          medName: med.name,
-          times,
-          frequency: freq,
-          stockCount: med.totalDoses || 30,
-          fromPrescription: true,
-        });
+        await addReminder({ medName: med.name, times, frequency: freq, stockCount: med.totalDoses || 30, fromPrescription: true });
       }
       Alert.alert(
         "Reminders Set!",
-        `${result.medicines.length} medicine reminder(s) created automatically.`,
+        `${result.medicines.length} reminder(s) created automatically.`,
         [
           { text: "View Reminders", onPress: () => router.replace("/(tabs)/reminders" as any) },
           { text: "OK" },
@@ -159,7 +146,7 @@ export default function ScanPrescriptionScreen() {
     const text = `Prescription has ${result.medicines.length} medicine${result.medicines.length !== 1 ? "s" : ""}. ${meds} ${result.doctorNote ? "Doctor's note: " + result.doctorNote : ""}`;
     setSpeaking(true);
     speakText(text);
-    setTimeout(() => setSpeaking(false), 5000);
+    setTimeout(() => setSpeaking(false), 6000);
   };
 
   return (
@@ -175,6 +162,12 @@ export default function ScanPrescriptionScreen() {
           </TouchableOpacity>
         )}
       </View>
+
+      <WebCamera
+        visible={webCameraOpen}
+        onCapture={handleWebCapture}
+        onClose={() => setWebCameraOpen(false)}
+      />
 
       <ScrollView contentContainerStyle={[styles.container, { paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 20 }]}>
         {!image && !loading && (
@@ -224,35 +217,28 @@ export default function ScanPrescriptionScreen() {
                   </View>
                   <Text style={[styles.medName, { color: colors.foreground }]}>{med.name}</Text>
                 </View>
-
                 <View style={styles.medRow}>
                   <Feather name="clock" size={16} color={colors.primary} />
-                  <Text style={[styles.medDetail, { color: colors.foreground }]}>
-                    {med.frequency}x/day — {med.timing}
-                  </Text>
+                  <Text style={[styles.medDetail, { color: colors.foreground }]}>{med.frequency}x/day — {med.timing}</Text>
                 </View>
-
                 {med.duration ? (
                   <View style={styles.medRow}>
                     <Feather name="calendar" size={16} color={colors.primary} />
                     <Text style={[styles.medDetail, { color: colors.foreground }]}>Duration: {med.duration}</Text>
                   </View>
                 ) : null}
-
                 {med.usedFor ? (
                   <View style={styles.medRow}>
                     <Feather name="heart" size={16} color="#EF4444" />
                     <Text style={[styles.medDetail, { color: colors.foreground }]}>Used for: {med.usedFor}</Text>
                   </View>
                 ) : null}
-
                 {med.howToTake ? (
                   <View style={styles.medRow}>
                     <Feather name="info" size={16} color={colors.accent} />
                     <Text style={[styles.medDetail, { color: colors.foreground }]}>{med.howToTake}</Text>
                   </View>
                 ) : null}
-
                 {med.notes ? (
                   <View style={[styles.noteBox, { backgroundColor: "#FFFBEB" }]}>
                     <Text style={[styles.noteText, { color: "#92400E" }]}>Note: {med.notes}</Text>
@@ -267,14 +253,8 @@ export default function ScanPrescriptionScreen() {
             </TouchableOpacity>
 
             {result.medicines.length > 0 && (
-              <TouchableOpacity
-                onPress={createAutoReminders}
-                disabled={creatingReminders}
-                style={[styles.createBtn, { backgroundColor: colors.primary }]}
-              >
-                {creatingReminders ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
+              <TouchableOpacity onPress={createAutoReminders} disabled={creatingReminders} style={[styles.createBtn, { backgroundColor: colors.primary }]}>
+                {creatingReminders ? <ActivityIndicator color="#fff" /> : (
                   <>
                     <Feather name="bell" size={22} color="#fff" />
                     <Text style={styles.createBtnText}>Set Auto Reminders</Text>
@@ -283,10 +263,7 @@ export default function ScanPrescriptionScreen() {
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity
-              onPress={() => { setImage(null); setResult(null); }}
-              style={[styles.clearBtn, { borderColor: colors.border }]}
-            >
+            <TouchableOpacity onPress={() => { setImage(null); setResult(null); }} style={[styles.clearBtn, { borderColor: colors.border }]}>
               <Feather name="refresh-cw" size={18} color={colors.mutedForeground} />
               <Text style={[styles.clearBtnText, { color: colors.mutedForeground }]}>Scan Another</Text>
             </TouchableOpacity>
@@ -294,11 +271,11 @@ export default function ScanPrescriptionScreen() {
         )}
 
         <View style={styles.btnRow}>
-          <TouchableOpacity onPress={openCamera} style={[styles.actionBtn, { backgroundColor: colors.primary }]}>
+          <TouchableOpacity onPress={handleCamera} style={[styles.actionBtn, { backgroundColor: colors.primary }]}>
             <Feather name="camera" size={28} color="#fff" />
             <Text style={styles.actionBtnText}>{t("camera")}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={openGallery} style={[styles.actionBtn, { backgroundColor: colors.accent }]}>
+          <TouchableOpacity onPress={handleGallery} style={[styles.actionBtn, { backgroundColor: colors.accent }]}>
             <Feather name="image" size={28} color="#fff" />
             <Text style={styles.actionBtnText}>{t("gallery")}</Text>
           </TouchableOpacity>

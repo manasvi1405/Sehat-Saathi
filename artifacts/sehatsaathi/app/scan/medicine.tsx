@@ -6,10 +6,11 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { useColors } from "@/hooks/useColors";
 import { useLanguage } from "@/context/LanguageContext";
 import { useActivity } from "@/context/ActivityContext";
+import WebCamera from "@/components/WebCamera";
+import { launchNativeCamera, launchGallery, isWebPlatform } from "@/lib/useCamera";
 
 const API_BASE = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
 
@@ -32,16 +33,15 @@ function speakText(text: string) {
   }
 }
 
-function InfoRow({ label, value, colors, accent }: { label: string; value: string; colors: any; accent?: string }) {
+function InfoRow({ label, value, colors }: { label: string; value: string; colors: any }) {
   if (!value) return null;
   return (
-    <View style={[iStyles.field, { backgroundColor: accent || colors.muted }]}>
+    <View style={[iStyles.field, { backgroundColor: colors.muted }]}>
       <Text style={[iStyles.label, { color: colors.mutedForeground }]}>{label}</Text>
       <Text style={[iStyles.value, { color: colors.foreground }]}>{value}</Text>
     </View>
   );
 }
-
 const iStyles = StyleSheet.create({
   field: { borderRadius: 12, padding: 14, gap: 4 },
   label: { fontSize: 13, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5 },
@@ -58,38 +58,34 @@ export default function ScanMedicineScreen() {
   const [image, setImage] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [webCameraOpen, setWebCameraOpen] = useState(false);
 
-  const openCamera = async () => {
-    const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert("Permission needed", "Camera permission is required to scan medicines.");
-      return;
-    }
-    const picked = await ImagePicker.launchCameraAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.8,
-      base64: true,
-    });
-    if (!picked.canceled && picked.assets[0]) {
-      const asset = picked.assets[0];
-      setImage(asset.uri);
-      setResult(null);
-      if (asset.base64) analyzeImage(asset.base64);
+  const handleCamera = async () => {
+    if (isWebPlatform()) {
+      setWebCameraOpen(true);
+    } else {
+      const captured = await launchNativeCamera();
+      if (captured) {
+        setImage(captured.uri);
+        setResult(null);
+        analyzeImage(captured.base64);
+      }
     }
   };
 
-  const openGallery = async () => {
-    const picked = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.8,
-      base64: true,
-    });
-    if (!picked.canceled && picked.assets[0]) {
-      const asset = picked.assets[0];
-      setImage(asset.uri);
+  const handleGallery = async () => {
+    const captured = await launchGallery();
+    if (captured) {
+      setImage(captured.uri);
       setResult(null);
-      if (asset.base64) analyzeImage(asset.base64);
+      analyzeImage(captured.base64);
     }
+  };
+
+  const handleWebCapture = (base64: string, uri: string) => {
+    setImage(uri);
+    setResult(null);
+    analyzeImage(base64);
   };
 
   const analyzeImage = async (base64: string) => {
@@ -118,7 +114,7 @@ export default function ScanMedicineScreen() {
     const text = `Medicine: ${result.name}. Used for: ${result.usedFor}. How to take: ${result.howToTake}. Dosage: ${result.dosageInfo}. Side effects: ${result.sideEffects}. Warning: ${result.warning}`;
     setSpeaking(true);
     speakText(text);
-    setTimeout(() => setSpeaking(false), 3000);
+    setTimeout(() => setSpeaking(false), 4000);
   };
 
   return (
@@ -135,6 +131,12 @@ export default function ScanMedicineScreen() {
         )}
       </View>
 
+      <WebCamera
+        visible={webCameraOpen}
+        onCapture={handleWebCapture}
+        onClose={() => setWebCameraOpen(false)}
+      />
+
       <ScrollView contentContainerStyle={[styles.container, { paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 20 }]}>
         {!image && !loading && (
           <View style={styles.placeholder}>
@@ -143,7 +145,7 @@ export default function ScanMedicineScreen() {
             </View>
             <Text style={[styles.placeholderTitle, { color: colors.foreground }]}>Scan Your Medicine</Text>
             <Text style={[styles.placeholderText, { color: colors.mutedForeground }]}>
-              Take a photo of any pill, tablet, or medicine strip to get full information
+              Take a photo of any pill, tablet or medicine strip — AI will identify it instantly
             </Text>
           </View>
         )}
@@ -176,25 +178,19 @@ export default function ScanMedicineScreen() {
             <InfoRow label="Standard Dosage" value={result.dosageInfo} colors={colors} />
             <InfoRow label="Side Effects" value={result.sideEffects} colors={colors} />
 
-            {result.warning && (
+            {result.warning ? (
               <View style={[styles.warningBox, { backgroundColor: "#FEF3C7", borderColor: "#F59E0B" }]}>
                 <Feather name="alert-triangle" size={18} color="#D97706" />
                 <Text style={[styles.warningText, { color: "#92400E" }]}>{result.warning}</Text>
               </View>
-            )}
+            ) : null}
 
-            <TouchableOpacity
-              onPress={handleSpeak}
-              style={[styles.speakFullBtn, { backgroundColor: colors.primary }]}
-            >
+            <TouchableOpacity onPress={handleSpeak} style={[styles.speakFullBtn, { backgroundColor: colors.primary }]}>
               <Feather name="volume-2" size={22} color="#fff" />
               <Text style={styles.speakFullBtnText}>Read Aloud</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() => { setImage(null); setResult(null); }}
-              style={[styles.clearBtn, { borderColor: colors.border }]}
-            >
+            <TouchableOpacity onPress={() => { setImage(null); setResult(null); }} style={[styles.clearBtn, { borderColor: colors.border }]}>
               <Feather name="refresh-cw" size={18} color={colors.mutedForeground} />
               <Text style={[styles.clearBtnText, { color: colors.mutedForeground }]}>Scan Another</Text>
             </TouchableOpacity>
@@ -202,11 +198,11 @@ export default function ScanMedicineScreen() {
         )}
 
         <View style={styles.btnRow}>
-          <TouchableOpacity onPress={openCamera} style={[styles.actionBtn, { backgroundColor: colors.primary }]}>
+          <TouchableOpacity onPress={handleCamera} style={[styles.actionBtn, { backgroundColor: colors.primary }]}>
             <Feather name="camera" size={28} color="#fff" />
             <Text style={styles.actionBtnText}>{t("camera")}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={openGallery} style={[styles.actionBtn, { backgroundColor: colors.accent }]}>
+          <TouchableOpacity onPress={handleGallery} style={[styles.actionBtn, { backgroundColor: colors.accent }]}>
             <Feather name="image" size={28} color="#fff" />
             <Text style={styles.actionBtnText}>{t("gallery")}</Text>
           </TouchableOpacity>

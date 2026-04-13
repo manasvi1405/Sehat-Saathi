@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity, Platform, Alert
 } from "react-native";
@@ -24,13 +24,20 @@ function getGreeting(t: (k: string) => string): string {
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { t } = useLanguage();
   const { reminders, getLowStockReminders } = useReminders();
   const { activities } = useActivity();
 
   const greeting = getGreeting(t);
   const todayReminders = reminders.filter((r) => r.status !== "taken" || r.status === "active");
+
+  const handleLogout = () => {
+    Alert.alert("Logout", "Are you sure you want to logout?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Logout", style: "destructive", onPress: () => logout() },
+    ]);
+  };
   const lowStockItems = getLowStockReminders();
   const recentActivities = activities.slice(0, 3);
 
@@ -64,7 +71,12 @@ export default function HomeScreen() {
                 {user?.name || "Friend"}
               </Text>
             </View>
-            <VoiceButton textToSpeak={voiceText} />
+            <View style={styles.headerActions}>
+              <VoiceButton textToSpeak={voiceText} />
+              <TouchableOpacity onPress={handleLogout} style={[styles.logoutIconBtn, { backgroundColor: "rgba(255,255,255,0.2)" }]}>
+                <Feather name="log-out" size={22} color="#fff" />
+              </TouchableOpacity>
+            </View>
           </View>
 
           {lowStockItems.length > 0 && (
@@ -173,6 +185,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  logoutIconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
   },
   greetingBlock: { flex: 1, gap: 2 },
   greeting: { fontSize: 18, color: "rgba(255,255,255,0.8)", fontWeight: "500" },

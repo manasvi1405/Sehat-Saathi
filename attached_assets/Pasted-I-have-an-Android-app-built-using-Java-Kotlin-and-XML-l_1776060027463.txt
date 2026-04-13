@@ -1,0 +1,94 @@
+I have an Android app built using Java/Kotlin and XML layouts.
+
+I want to convert this app into a full-stack website using:
+- Frontend: HTML, CSS, JavaScript
+- Backend: Node.js with Express
+- Database: MongoDB (Mongoose)
+
+IMPORTANT:
+This is NOT a direct code conversion. Recreate the app as a web application by understanding and reusing the logic, UI, and features from the Android app.
+
+DO NOT start from scratch blindly. First analyze my Android code, then rebuild it properly.
+
+-------------------------
+
+TASKS:
+
+1. ANALYZE AND MAP
+- Analyze my Android XML layouts and Java/Kotlin code
+- Identify all screens and features
+- Map each screen to a web page (HTML)
+
+2. FRONTEND (HTML/CSS/JS)
+- Convert XML layouts into responsive HTML/CSS
+- Recreate UI similar to the Android app
+- Implement all button actions using JavaScript
+
+3. BACKEND (NODE + EXPRESS)
+- Create Express server
+- Connect MongoDB using Mongoose
+- Create proper folder structure:
+  /frontend
+  /models
+  /routes
+  /controllers
+
+4. DATABASE (MONGODB)
+- Create schemas for:
+  - Users
+  - OTP verification
+  - Location data
+  - Emergency alerts
+- Ask me before finalizing schema structure
+
+5. OTP FUNCTIONALITY
+- Implement OTP send and verify system
+- Fix any OTP issues (API, async handling, validation)
+- Store OTP securely (temporary storage or DB)
+
+6. EMERGENCY FEATURE (IMPORTANT)
+- Fix and implement emergency functionality:
+  - Get user location using browser geolocation
+  - Send location to backend
+  - Store in MongoDB
+  - Handle errors and permissions properly
+- Ensure this feature works end-to-end
+
+7. LOCATION FEATURE
+- Fix location sending issue
+- Ensure frontend sends correct latitude/longitude
+- Ensure backend receives and stores it properly
+
+8. AUTHENTICATION
+- Implement login system (OTP or credentials)
+- Add logout functionality:
+  - If JWT: remove token on frontend
+  - If session: destroy session in backend
+- Protect routes (only logged-in users)
+
+9. FRONTEND ↔ BACKEND CONNECTION
+- Use fetch API to connect frontend to backend
+- Use relative URLs (/api/...) instead of localhost
+
+10. ERROR HANDLING
+- Add try/catch in backend
+- Show proper success/error messages in frontend
+
+11. SECURITY
+- Use .env file for secrets (MongoDB URI, API keys)
+- Do not expose sensitive data
+
+12. MAKE IT A WEBSITE
+- Serve frontend using Express static middleware
+- Ensure everything runs on one server
+
+13. DEPLOYMENT
+- Make project ready for deployment on Replit
+- Ensure it runs without errors
+
+-------------------------
+
+INSTRUCTIONS:
+- Ask me for my Android code before starting
+- Explain what you are doing step-by-step
+- Do not remove features — only improve and fix them
